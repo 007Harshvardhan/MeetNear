@@ -1,0 +1,30 @@
+# Local infrastructure for MeetNear development.
+# Run the backend with ./mvnw spring-boot:run (see backend/README.md).
+# Uploaded images are stored on the local filesystem in development (MEDIA_DIR); S3 is wired up for deployment.
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: meetnear
+      POSTGRES_USER: ${DB_USER:-meetnear}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-meetnear_dev}
+    ports: ["5440:5432"] # 5440 on the host to avoid clashing with a locally installed Postgres
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-meetnear}"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+
+  # Local email inbox: the backend sends verification and reset emails here in development.
+  # Web UI: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["1025:1025", "8025:8025"]
+
+volumes:
+  pgdata:

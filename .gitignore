@@ -1,0 +1,29 @@
+# deps
+node_modules/
+.pnp*
+# builds
+.next/
+out/
+dist/
+build/
+target/
+*.tsbuildinfo
+next-env.d.ts
+# env
+.env
+.env.*
+!.env.example
+# python
+__pycache__/
+.venv/
+# java
+.gradle/
+*.class
+# os/editor
+.DS_Store
+.idea/
+.vscode/
+# tests
+coverage/
+playwright-report/
+test-results/

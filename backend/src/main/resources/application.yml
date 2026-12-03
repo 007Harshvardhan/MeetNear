@@ -1,0 +1,85 @@
+spring:
+  application:
+    name: meetnear-backend
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5440/meetnear}
+    username: ${DB_USER:meetnear}
+    password: ${DB_PASSWORD:meetnear_dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate # Flyway owns the schema
+    properties:
+      hibernate:
+        jdbc.time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+  mvc:
+    problemdetails:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-stacktrace: never
+  forward-headers-strategy: framework
+
+meetnear:
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  # Origins allowed to make cookie-authenticated, state-changing requests (CSRF defence in depth).
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000}
+  mail-from: ${MAIL_FROM:MeetNear <no-reply@meetnear.local>}
+  jwt:
+    issuer: meetnear
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    # PEM paths. When empty, an ephemeral key pair is generated at startup (development only).
+    private-key-path: ${JWT_PRIVATE_KEY_PATH:}
+    public-key-path: ${JWT_PUBLIC_KEY_PATH:}
+  cookies:
+    secure: ${COOKIE_SECURE:false} # must be true in production (HTTPS)
+    domain: ${COOKIE_DOMAIN:}
+  media:
+    dir: ${MEDIA_DIR:${user.home}/.meetnear/media} # filesystem storage (development)
+  demo-data:
+    enabled: ${DEMO_DATA:false} # seed clearly-labelled demo activities/communities; never in production
+  geo:
+    nominatim-url: ${NOMINATIM_URL:https://nominatim.openstreetmap.org}
+    user-agent: ${GEO_USER_AGENT:MeetNear-dev/0.1}
+  rate-limits:
+    register-per-ip-per-hour: ${RATE_LIMIT_REGISTER_PER_HOUR:30}
+    login-per-ip-per15-min: ${RATE_LIMIT_LOGIN_PER_IP:60}
+    forgot-per-ip-per-hour: ${RATE_LIMIT_FORGOT_PER_HOUR:20}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  default-produces-media-type: application/json
+
+logging:
+  level:
+    in.meetnear: INFO
