@@ -5,23 +5,24 @@ import in.meetnear.users.User;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
-import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.stereotype.Service;
 
-/** Short-lived RS256 access tokens. Claims: sub = user id, roles, ev = email verified. */
+/** Short-lived signed access tokens (HS256 or RS256, see JwtKeyConfig). Claims: sub = user id, roles, ev = email verified. */
 @Service
 class AccessTokenService {
 
     private final JwtEncoder encoder;
+    private final JwtKeyConfig.Signing signing;
     private final AppProperties props;
     private final Clock clock;
 
-    AccessTokenService(JwtEncoder encoder, AppProperties props, Clock clock) {
+    AccessTokenService(JwtEncoder encoder, JwtKeyConfig.Signing signing, AppProperties props, Clock clock) {
         this.encoder = encoder;
+        this.signing = signing;
         this.props = props;
         this.clock = clock;
     }
@@ -36,6 +37,6 @@ class AccessTokenService {
                 .claim("roles", List.of(user.getRole().name()))
                 .claim("ev", user.isEmailVerified())
                 .build();
-        return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(), claims)).getTokenValue();
+        return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(signing.algorithm()).build(), claims)).getTokenValue();
     }
 }

@@ -5,7 +5,8 @@ spring:
     virtual:
       enabled: true
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5440/meetnear}
+    # Either DB_URL, or host/port/name parts (what hosting platforms like Render provide).
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5440}/${DB_NAME:meetnear}}
     username: ${DB_USER:meetnear}
     password: ${DB_PASSWORD:meetnear_dev}
   jpa:
@@ -41,11 +42,14 @@ meetnear:
   # Origins allowed to make cookie-authenticated, state-changing requests (CSRF defence in depth).
   allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000}
   mail-from: ${MAIL_FROM:MeetNear <no-reply@meetnear.local>}
+  # smtp: send through MAIL_HOST. log: write emails (incl. codes) to the log instead — previews only.
+  mail-mode: ${MAIL_MODE:smtp}
   jwt:
     issuer: meetnear
     access-token-ttl: 15m
     refresh-token-ttl: 30d
-    # PEM paths. When empty, an ephemeral key pair is generated at startup (development only).
+    # JWT_SECRET (≥ 32 bytes) → HS256. Or PEM paths → RS256. Neither → ephemeral key (development only).
+    secret: ${JWT_SECRET:}
     private-key-path: ${JWT_PRIVATE_KEY_PATH:}
     public-key-path: ${JWT_PUBLIC_KEY_PATH:}
   cookies:
@@ -64,6 +68,9 @@ meetnear:
     forgot-per-ip-per-hour: ${RATE_LIMIT_FORGOT_PER_HOUR:20}
 
 management:
+  health:
+    mail:
+      enabled: false # a slow mail relay must not mark the API unhealthy; send failures are logged
   endpoints:
     web:
       exposure:

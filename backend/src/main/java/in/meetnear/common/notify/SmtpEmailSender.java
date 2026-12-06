@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
  * in production point MAIL_HOST at Amazon SES SMTP or similar.
  */
 @Component
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "meetnear.mail-mode", havingValue = "smtp", matchIfMissing = true)
 class SmtpEmailSender implements EmailSender {
 
     private static final Logger log = LoggerFactory.getLogger(SmtpEmailSender.class);

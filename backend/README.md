@@ -34,6 +34,14 @@ docker compose up -d postgres mailpit   # from the repo root
 - **SMS** codes are written to the backend log as `[DEV SMS — not actually sent]` until a provider is configured.
 - Postgres is exposed on host port **5440** (avoids clashing with a locally installed Postgres).
 
+## Docker
+
+```bash
+docker build -t meetnear-backend .
+```
+
+The image runs as a non-root user and is tuned for 512 MB containers. See [../docs/deploy-render.md](../docs/deploy-render.md) for the Render setup.
+
 ## Tests
 
 ```bash
@@ -47,10 +55,12 @@ docker compose up -d postgres mailpit   # from the repo root
 
 | Variable | Default | Notes |
 |---|---|---|
-| `DB_URL` / `DB_USER` / `DB_PASSWORD` | local compose DB | |
+| `DB_URL` or `DB_HOST`/`DB_PORT`/`DB_NAME`, plus `DB_USER` / `DB_PASSWORD` | local compose DB | |
+| `MAIL_MODE` | `smtp` | `log` writes emails (with codes) to the log instead of sending — previews only |
 | `FRONTEND_URL` | `http://localhost:3000` | used in emailed links |
 | `ALLOWED_ORIGINS` | `http://localhost:3000` | comma-separated; cookie-authenticated unsafe requests from other origins get 403 |
-| `JWT_PRIVATE_KEY_PATH` / `JWT_PUBLIC_KEY_PATH` | empty → ephemeral dev key | **required in production** (PKCS#8 / X.509 PEM, RSA 2048+) |
+| `JWT_SECRET` | empty | ≥ 32 bytes → HS256 signing (single-instance hosts like Render generate it) |
+| `JWT_PRIVATE_KEY_PATH` / `JWT_PUBLIC_KEY_PATH` | empty | RS256 key pair (PKCS#8 / X.509 PEM); one of these two options is **required in production**, otherwise an ephemeral dev key is used |
 | `COOKIE_SECURE` | `false` | **`true` in production** |
 | `COOKIE_DOMAIN` | empty | set when the API and web app share a parent domain |
 | `MAIL_HOST` / `MAIL_PORT` / `MAIL_USERNAME` / `MAIL_PASSWORD` / `MAIL_FROM` | Mailpit | e.g. Amazon SES SMTP in production |

@@ -59,6 +59,10 @@ The browser calls `/api/v1/*` on the web app's own origin; Next.js proxies it to
 docker compose up -d   # Postgres 16 + PostGIS (host port 5440), Mailpit (1025/8025), Redis (6379)
 ```
 
+## Deploying
+
+A preview of the full stack (database, API and website) deploys to Render from `render.yaml` — see [docs/deploy-render.md](docs/deploy-render.md).
+
 ## Documentation
 
 1. [Product requirements](docs/01-product-requirements.md)

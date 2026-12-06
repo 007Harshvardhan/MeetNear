@@ -13,7 +13,7 @@ public record AppProperties(
         Cookies cookies,
         RateLimits rateLimits) {
 
-    public record Jwt(String issuer, Duration accessTokenTtl, Duration refreshTokenTtl, String privateKeyPath, String publicKeyPath) {}
+    public record Jwt(String issuer, Duration accessTokenTtl, Duration refreshTokenTtl, String secret, String privateKeyPath, String publicKeyPath) {}
 
     public record Cookies(boolean secure, String domain) {}
 

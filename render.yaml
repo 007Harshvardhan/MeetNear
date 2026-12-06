@@ -1,0 +1,77 @@
+# Render Blueprint for MeetNear: PostGIS database + Spring Boot API + Next.js website.
+# Apply it from the Render dashboard: New → Blueprint → pick this repository. See docs/deploy-render.md.
+#
+# This is a PREVIEW setup on Render's free plan:
+#   - services sleep after ~15 min idle (first request then takes ~1 min to wake)
+#   - the free database is deleted by Render after 30 days unless upgraded
+#   - uploaded photos live on the container's disk and are lost on redeploy
+#   - emails are written to the API's log (MAIL_MODE=log) until an email provider is configured
+#   - demo content is seeded and search engines are told not to index the site
+
+databases:
+  - name: meetnear-db
+    databaseName: meetnear
+    user: meetnear
+    plan: free
+    region: singapore # closest Render region to India
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: meetnear-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    buildFilter:
+      paths: ["backend/**"]
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: meetnear-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: meetnear-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: meetnear-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: meetnear-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: meetnear-db, property: password }
+      - key: JWT_SECRET # signs sign-in tokens; Render generates it, nobody needs to see it
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: FRONTEND_URL # used in emailed links
+        value: https://meetnear-web.onrender.com
+      - key: ALLOWED_ORIGINS
+        value: https://meetnear-web.onrender.com
+      - key: MAIL_MODE # "log" until you add an email provider (then: smtp + MAIL_HOST/PORT/USERNAME/PASSWORD/FROM)
+        value: log
+      - key: DEMO_DATA
+        value: "true"
+      - key: GEO_USER_AGENT
+        value: MeetNear-preview/0.1
+
+  - type: web
+    name: meetnear-web
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /about
+    buildFilter:
+      paths: ["frontend/**"]
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_MODE
+        value: http
+      - key: NEXT_PUBLIC_AUTH_MODE
+        value: http
+      - key: BACKEND_URL # the website proxies /api/v1 here, so sign-in cookies stay on the website's domain
+        value: https://meetnear-api.onrender.com
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://meetnear-web.onrender.com
