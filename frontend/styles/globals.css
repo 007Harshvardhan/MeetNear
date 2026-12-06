@@ -73,8 +73,8 @@
   --color-destructive: var(--destructive);
   --color-navy: var(--navy);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter-latin), var(--font-inter-ext), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta-latin), var(--font-jakarta-ext), var(--font-inter-latin), ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: 8px;
   --radius-md: 12px;

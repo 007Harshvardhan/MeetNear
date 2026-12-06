@@ -10,7 +10,9 @@ export const config = {
   apiMode: mode(process.env.NEXT_PUBLIC_API_MODE),
   /** Accounts: sign-up, sign-in, profiles. "http" talks to the real backend. */
   authMode: mode(process.env.NEXT_PUBLIC_AUTH_MODE),
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+  /** Search engines may index the site only when explicitly enabled (previews and demo deployments stay out). */
+  allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true",
 } as const;
 
 /**

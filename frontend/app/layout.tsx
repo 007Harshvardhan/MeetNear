@@ -1,15 +1,32 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { config, site } from "@/lib/config";
 import "@/styles/globals.css";
 import { Providers } from "./providers";
 
-const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter", display: "swap" });
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "latin-ext"],
-  weight: ["600", "700", "800"],
-  variable: "--font-jakarta",
+// Self-hosted (app/fonts) so builds never depend on reaching Google Fonts.
+// Each font is split into latin + latin-ext files; the CSS variables chain both so ₹ and accented
+// characters still use the brand fonts.
+const interLatin = localFont({ src: "./fonts/inter-latin-wght-normal.woff2", weight: "100 900", variable: "--font-inter-latin", display: "swap" });
+const interExt = localFont({ src: "./fonts/inter-latin-ext-wght-normal.woff2", weight: "100 900", variable: "--font-inter-ext", display: "swap", preload: false });
+const jakartaLatin = localFont({
+  src: [
+    { path: "./fonts/plus-jakarta-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/plus-jakarta-sans-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/plus-jakarta-sans-latin-800-normal.woff2", weight: "800", style: "normal" },
+  ],
+  variable: "--font-jakarta-latin",
   display: "swap",
+});
+const jakartaExt = localFont({
+  src: [
+    { path: "./fonts/plus-jakarta-sans-latin-ext-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/plus-jakarta-sans-latin-ext-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/plus-jakarta-sans-latin-ext-800-normal.woff2", weight: "800", style: "normal" },
+  ],
+  variable: "--font-jakarta-ext",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -26,6 +43,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
+  // Previews and demo deployments must not appear in search results.
+  ...(config.allowIndexing ? {} : { robots: { index: false, follow: false } }),
 };
 
 export const viewport: Viewport = {
@@ -37,7 +56,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" suppressHydrationWarning className={`${inter.variable} ${jakarta.variable}`}>
+    <html lang="en-IN" suppressHydrationWarning className={`${interLatin.variable} ${interExt.variable} ${jakartaLatin.variable} ${jakartaExt.variable}`}>
       <body className="min-h-dvh">
         <a
           href="#main"
