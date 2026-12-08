@@ -191,7 +191,7 @@ export function ProfileForm({ user, cities, interests }: { user: UserMe; cities:
         />
       </Section>
 
-      <Section id="privacy" title="Privacy" description="You're in control of what other members can see. Email and phone are never shown.">
+      <Section id="privacy" title="Privacy" description="You're in control of what other members can see. Your email is never shown.">
         <div>
           <p className="mb-2 text-sm font-semibold">Who can see your profile</p>
           <Controller control={control} name="profileVisibility" render={({ field }) => <RadioCards name="profileVisibility" value={field.value} onChange={field.onChange} options={VISIBILITY} />} />

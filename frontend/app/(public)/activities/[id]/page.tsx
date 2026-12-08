@@ -265,7 +265,7 @@ export default async function ActivityPage({ params, searchParams }: Props) {
                       "New host — no ratings yet"
                     )}
                   </p>
-                  <p className="text-xs text-muted-foreground">{a.host.verified ? "Phone & email verified" : "Email verified"}</p>
+                  <p className="text-xs text-muted-foreground">{a.host.verified ? "Verified host" : "Email verified"}</p>
                 </div>
               </div>
             </div>

@@ -12,7 +12,7 @@ const sections: LegalSection[] = [
     id: "what-we-collect",
     title: "What we collect",
     body: [
-      "Account details you give us: name, email, phone number (for verification), city, profile photo, bio, interests and preferred language.",
+      "Account details you give us: name, email, city, profile photo, bio, interests and preferred language (and a phone number, only if you choose to verify one).",
       "Activity data: activities you host or join, join requests, community memberships, messages in group chats, reviews and reports.",
       "Technical data: device and browser type, approximate location derived from IP for security, and logs needed to keep the service running.",
     ],

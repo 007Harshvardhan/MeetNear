@@ -5,6 +5,7 @@ import { Container } from "@/components/layout/container";
 import { Avatar } from "@/components/shared/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { config } from "@/lib/config";
 import { getSession } from "@/lib/session";
 import type { Visibility } from "@/types/account";
 
@@ -28,7 +29,7 @@ export default async function ProfilePage() {
           <div className="flex-1">
             <h1 className="flex flex-wrap items-center gap-2 text-3xl font-extrabold">
               {user.fullName}
-              {user.phoneVerified && <BadgeCheck className="size-6 text-primary" aria-label="Verified" />}
+              {(user.phoneVerified || user.emailVerified) && <BadgeCheck className="size-6 text-primary" aria-label="Verified" />}
             </h1>
             <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
               {user.city && <li className="flex items-center gap-1.5"><MapPin className="size-4" aria-hidden /> {user.city.name}, {user.city.state}</li>}
@@ -36,7 +37,9 @@ export default async function ProfilePage() {
             </ul>
             <div className="mt-3 flex flex-wrap gap-2">
               <Badge variant={user.emailVerified ? "success" : "outline"}><Mail aria-hidden /> Email {user.emailVerified ? "verified" : "not verified"}</Badge>
-              <Badge variant={user.phoneVerified ? "success" : "outline"}><Phone aria-hidden /> Phone {user.phoneVerified ? "verified" : "not verified"}</Badge>
+              {(config.phoneVerification || user.phoneVerified) && (
+                <Badge variant={user.phoneVerified ? "success" : "outline"}><Phone aria-hidden /> Phone {user.phoneVerified ? "verified" : "not verified"}</Badge>
+              )}
             </div>
           </div>
           <Button asChild variant="outline">
@@ -100,7 +103,7 @@ export default async function ProfilePage() {
           <div><dt className="text-muted-foreground">Who can see your activity history</dt><dd className="mt-0.5 font-medium">{visibilityLabel[user.privacy.activityHistoryVisibility]}</dd></div>
           <div><dt className="text-muted-foreground">Location</dt><dd className="mt-0.5 font-medium">{user.privacy.locationSharing === "CITY" ? "City only" : "Not shared"}</dd></div>
         </dl>
-        <p className="mt-4 text-xs text-muted-foreground">Your email and phone number are never shown to other members.</p>
+        <p className="mt-4 text-xs text-muted-foreground">Your email address is never shown to other members.</p>
       </section>
     </Container>
   );

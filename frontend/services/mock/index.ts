@@ -143,6 +143,14 @@ export const mockServices: Services = {
     leave: async () => {
       throw unavailable("Leaving communities");
     },
+    create: async () => {
+      throw unavailable("Starting a community");
+    },
+    update: async () => {
+      throw unavailable("Editing communities");
+    },
+    editable: async () => null,
+    mine: async () => [],
   },
   media: {
     upload: async () => {

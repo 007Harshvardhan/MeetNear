@@ -1,7 +1,7 @@
 "use client";
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { BadgeCheck, CalendarCheck, CalendarPlus, ChevronDown, LayoutDashboard, LogOut, MessagesSquare, Settings2, UserRound } from "lucide-react";
+import { BadgeCheck, CalendarCheck, CalendarPlus, ChevronDown, LayoutDashboard, LogOut, MessagesSquare, Plus, Settings2, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/shared/avatar";
 import type { UserMe } from "@/types/account";
@@ -41,7 +41,13 @@ export function AccountMenu({ user }: { user: UserMe }) {
             <Link href="/my-groups"><MessagesSquare className="size-4" aria-hidden /> My groups</Link>
           </Menu.Item>
           <Menu.Item asChild className={item}>
+            <Link href="/my-communities"><UsersRound className="size-4" aria-hidden /> My communities</Link>
+          </Menu.Item>
+          <Menu.Item asChild className={item}>
             <Link href="/create-activity"><CalendarPlus className="size-4" aria-hidden /> Host an activity</Link>
+          </Menu.Item>
+          <Menu.Item asChild className={item}>
+            <Link href="/communities/new"><Plus className="size-4" aria-hidden /> Start a community</Link>
           </Menu.Item>
           <Menu.Separator className="my-1 h-px bg-border" />
           <Menu.Item asChild className={item}>

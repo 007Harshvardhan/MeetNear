@@ -31,7 +31,7 @@ const hostSteps = [
 const faqs = [
   { q: "Is MeetNear free?", a: "Joining and hosting are free. Some hosts charge a small participation fee to cover costs like turf booking — it's always shown upfront in rupees." },
   { q: "Do I need to share my location?", a: "No. You can browse by city. If you choose “Near me”, your approximate location is used for that search only and is never stored or shown to anyone." },
-  { q: "Can other people see my phone number?", a: "Never. Your phone number is used only for verification. All coordination happens in the MeetNear group chat." },
+  { q: "Do I need to share my phone number?", a: "No. You sign up with your email, and other members never see your contact details. Coordination happens in your MeetNear group." },
   { q: "What if the host cancels?", a: "Everyone in the group is notified immediately. For paid activities, cancellation by the host means an automatic full refund." },
   { q: "Can I host if I'm new to a city?", a: "Absolutely — that's one of the best ways to meet people. Pick a well-known public venue and keep the first activity small." },
   { q: "Which cities does MeetNear support?", a: "Anywhere in India. We're focusing on 15 cities to start, but you can host or search in any city or town." },

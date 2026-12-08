@@ -11,6 +11,8 @@ export const config = {
   /** Accounts: sign-up, sign-in, profiles. "http" talks to the real backend. */
   authMode: mode(process.env.NEXT_PUBLIC_AUTH_MODE),
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
+  /** Phone (SMS) verification needs a paid SMS provider + Indian DLT registration; hidden until one is set up. */
+  phoneVerification: process.env.NEXT_PUBLIC_PHONE_VERIFICATION === "true",
   /** Search engines may index the site only when explicitly enabled (previews and demo deployments stay out). */
   allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true",
 } as const;

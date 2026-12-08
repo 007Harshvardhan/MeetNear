@@ -1,3 +1,4 @@
+import { MobileTabBar } from "./mobile-tab-bar";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 
@@ -10,6 +11,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <SiteFooter />
+      <MobileTabBar />
     </div>
   );
 }

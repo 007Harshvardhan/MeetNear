@@ -28,7 +28,7 @@ export function SectionHeading({
         <h2 className="text-3xl font-bold text-foreground md:text-4xl">{title}</h2>
         {description && <p className="mt-3 text-base text-muted-foreground md:text-lg">{description}</p>}
       </div>
-      {action}
+      {action && <div className="shrink-0 self-start md:self-auto">{action}</div>}
     </div>
   );
 }

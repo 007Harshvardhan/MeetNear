@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { DemoBadge } from "@/components/shared/demo-badge";
 import { Badge } from "@/components/ui/badge";
+import { plural } from "@/lib/plural";
 import type { CommunitySummary } from "@/types/domain";
 
 const compact = new Intl.NumberFormat("en-IN", { notation: "compact", maximumFractionDigits: 1 });
@@ -33,7 +34,7 @@ export function CommunityCard({ community }: { community: CommunitySummary }) {
         <div className="mt-auto flex items-center gap-4 pt-4 text-xs font-medium text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <Users className="size-3.5" aria-hidden />
-            {compact.format(community.memberCount)} members
+            {plural(community.memberCount, "member", "members", (n) => compact.format(n))}
           </span>
           <span className="flex items-center gap-1.5">
             <MapPin className="size-3.5" aria-hidden />

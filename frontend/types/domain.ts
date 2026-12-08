@@ -225,6 +225,23 @@ export interface CommunityDetail extends CommunitySummary {
   viewer?: { signedIn: boolean; isMember: boolean; isOwner: boolean };
 }
 
+/** What the start/edit community form sends (backend CommunityInput). */
+export interface CommunityInput {
+  name: string;
+  tagline: string;
+  description: string;
+  cityId: ID;
+  categoryId: ID;
+  coverMediaId: ID | null;
+  interests: string[];
+  guidelines: string[];
+  recurring: { title: string; schedule: string }[];
+}
+
+export interface MyCommunity extends CommunitySummary {
+  myRole: "OWNER" | "ADMIN" | "MEMBER";
+}
+
 export interface CommunityFilters {
   q?: string;
   citySlug?: string;

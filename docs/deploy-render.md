@@ -22,32 +22,21 @@ The website proxies `/api/v1/*` to the API, so sign-in cookies belong to the web
 
 After that, every push to `main` redeploys automatically — the API only when `backend/` changed, the website only when `frontend/` changed.
 
-## Signing up on the preview (reading the verification code)
+## Verification emails (Brevo)
 
-There's no email provider yet (`MAIL_MODE=log`), so emails are written to the API's log instead of being sent:
+Render's free plan blocks SMTP ports, so the API sends email through **Brevo's HTTPS API** (`MAIL_MODE=brevo`, free for 300 emails/day).
 
-1. Sign up on the website.
-2. In Render, open **meetnear-api → Logs**.
-3. Find the line `[EMAIL — not sent] to=<your email> subject="Your MeetNear verification code: 123456"` and type that code on the website.
+1. Create a free account at https://www.brevo.com.
+2. **Senders, Domains & Dedicated IPs → Senders → Add a sender:** use the address emails should come from (your Gmail works). Brevo emails it a confirmation link — click it.
+3. **SMTP & API → API Keys → Generate a new API key.** Copy it.
+4. In Render, open **meetnear-api → Environment** and add:
+   - `BREVO_API_KEY` = the key from step 3
+   - `MAIL_FROM` = `MeetNear <the sender address from step 2>`
+5. **Save, rebuild and deploy.** New sign-ups now receive their 6-digit code by email.
 
-Password-reset links appear in the same log. Phone codes appear as `[DEV SMS — not actually sent]`.
+Until both are set, emails are written to **meetnear-api → Logs** instead (look for `[EMAIL — not sent`), so sign-ups keep working. Brevo's free plan adds a small Brevo footer to emails; sending from your own domain (verified in Brevo) improves delivery and keeps messages out of spam.
 
-The log is only visible to you as the Render account owner — but don't invite real users until real email is set up.
-
-### Switching to real email (when you're ready)
-
-Create a free account with an SMTP provider (e.g. Brevo or Resend), then in **meetnear-api → Environment** set:
-
-```
-MAIL_MODE=smtp
-MAIL_HOST=<provider SMTP host>
-MAIL_PORT=587
-MAIL_USERNAME=<provider username>
-MAIL_PASSWORD=<provider SMTP key>
-MAIL_FROM=MeetNear <no-reply@your-domain>
-```
-
-Save — Render redeploys the API.
+Phone verification is hidden on the website (`NEXT_PUBLIC_PHONE_VERIFICATION` unset): real SMS to Indian numbers needs a paid provider and TRAI DLT registration.
 
 ## If a service name was already taken
 
@@ -70,6 +59,6 @@ Render normally keeps the names `meetnear-api` and `meetnear-web`. If it shows a
 ## Before a real launch
 
 - Paid instances (no sleeping) and a paid database with backups.
-- Real email (above) and SMS providers; `DEMO_DATA=false`; `NEXT_PUBLIC_ALLOW_INDEXING=true`.
+- Real email from your own domain, an SMS provider with DLT registration; `BREVO_LOG_ON_FAILURE=false`, `DEMO_DATA=false`, `NEXT_PUBLIC_ALLOW_INDEXING=true`.
 - S3 for media, a paid geocoder/map tiles instead of OpenStreetMap's public servers, Redis-backed rate limiting.
 - A custom domain (then update the URL variables above).

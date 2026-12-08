@@ -13,6 +13,8 @@ import type {
   City,
   CityWithStats,
   CommunityDetail,
+  CommunityInput,
+  MyCommunity,
   CommunityFilters,
   CommunitySummary,
   Paginated,
@@ -61,6 +63,10 @@ export const httpServices: Services = {
     get: (id, opts) => orNull(apiFetch<CommunityDetail>(`/communities/${enc(id)}`, { cookieHeader: opts?.cookieHeader })),
     join: (id) => apiFetch<CommunityDetail>(`/communities/${enc(id)}/join`, { method: "POST" }),
     leave: (id) => apiFetch<CommunityDetail>(`/communities/${enc(id)}/leave`, { method: "POST" }),
+    create: (input) => apiFetch<CommunityDetail>("/communities", { method: "POST", body: JSON.stringify(input) }),
+    update: (id, input) => apiFetch<CommunityDetail>(`/communities/${enc(id)}`, { method: "PUT", body: JSON.stringify(input) }),
+    editable: (id, opts) => orNull(apiFetch<CommunityInput>(`/communities/${enc(id)}/edit`, { cookieHeader: opts?.cookieHeader })),
+    mine: (opts) => apiFetch<MyCommunity[]>("/me/communities", { cookieHeader: opts?.cookieHeader }),
   },
   media: {
     upload: (file, purpose = "ACTIVITY_COVER") => {

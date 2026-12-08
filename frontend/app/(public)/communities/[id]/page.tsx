@@ -13,6 +13,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ActivityCard } from "@/features/activities/activity-card";
 import { GatedLink } from "@/features/auth/gated-link";
 import { CommunityActions } from "@/features/communities/community-actions";
+import { plural } from "@/lib/plural";
 import { requestCookieHeader } from "@/lib/session";
 import { services } from "@/services";
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!c) return { title: "Community not found" };
   return {
     title: c.name,
-    description: `${c.tagline}. ${c.memberCount} members in ${c.city.name}.`,
+    description: `${c.tagline}. ${plural(c.memberCount, "member")} in ${c.city.name}.`,
     alternates: { canonical: `/communities/${c.slug}` },
     robots: c.isDemo ? { index: false, follow: true } : undefined,
     openGraph: { title: c.name, description: c.tagline, images: [{ url: c.coverImageUrl }] },
@@ -63,11 +64,11 @@ export default async function CommunityPage({ params }: Props) {
               <p className="mt-2 text-lg text-muted-foreground">{c.tagline}</p>
               <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
                 <li className="flex items-center gap-1.5"><MapPin className="size-4" aria-hidden /> {c.city.name}, {c.city.state}</li>
-                <li className="flex items-center gap-1.5"><Users className="size-4" aria-hidden /> {c.memberCount.toLocaleString("en-IN")} members</li>
+                <li className="flex items-center gap-1.5"><Users className="size-4" aria-hidden /> {plural(c.memberCount, "member")}</li>
                 <li className="flex items-center gap-1.5"><CalendarClock className="size-4" aria-hidden /> Since {since}</li>
               </ul>
             </div>
-            <div className="flex shrink-0 flex-col gap-2 sm:flex-row md:flex-col">
+            <div className="flex w-full shrink-0 flex-col gap-2 sm:flex-row md:w-60 md:flex-col [&_a]:w-full [&_button]:w-full sm:[&>*]:flex-1">
               <CommunityActions community={c} />
               <GatedLink href={`/create-activity?community=${c.id}`} returnTo={`/create-activity?community=${c.id}`} className={buttonVariants({ size: "lg", variant: "outline" })}>
                 <CalendarPlus aria-hidden /> Host an activity

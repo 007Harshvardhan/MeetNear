@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { Check, FlaskConical, UserPlus } from "lucide-react";
+import { Check, FlaskConical, Pencil, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -43,7 +43,11 @@ export function CommunityActions({ community: c }: { community: CommunityDetail 
       </Button>
     );
   } else if (c.viewer?.isOwner) {
-    button = <Button size="lg" variant="soft" disabled><Check aria-hidden /> You run this community</Button>;
+    button = (
+      <Button asChild size="lg" variant="soft">
+        <Link href={`/communities/${c.slug}/edit`}><Pencil aria-hidden /> Edit community</Link>
+      </Button>
+    );
   } else if (c.viewer?.isMember) {
     button = (
       <Button size="lg" variant="soft" onClick={() => setConfirmLeave(true)} aria-label="You're a member. Leave community">

@@ -27,7 +27,7 @@ export const safetyFeatures = [
   {
     Icon: BadgeCheck,
     title: "Verified profiles",
-    text: "Phone and email verification, with a visible badge for verified hosts.",
+    text: "Every account verifies its email, and hosts show a visible verified badge.",
   },
   {
     Icon: ScrollText,

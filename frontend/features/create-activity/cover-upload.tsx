@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { applyApiError } from "@/features/auth/errors";
 import { services } from "@/services";
+import type { MediaPurpose } from "@/services/types";
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX = 5 * 1024 * 1024;
@@ -14,7 +15,11 @@ export function CoverUpload({
   previewUrl,
   onUploaded,
   onRemove,
+  purpose = "ACTIVITY_COVER",
+  emptyHint = "No photo? We'll use a picture for the category.",
 }: {
+  purpose?: MediaPurpose;
+  emptyHint?: string;
   previewUrl: string | null;
   onUploaded: (mediaId: string, previewUrl: string) => void;
   onRemove: () => void;
@@ -30,7 +35,7 @@ export function CoverUpload({
     if (file.size > MAX) return setError("That image is over 5 MB. Try a smaller one.");
     setBusy(true);
     try {
-      const media = await services.media.upload(file);
+      const media = await services.media.upload(file, purpose);
       onUploaded(media.id, media.url);
     } catch (e) {
       setError(applyApiError(e));
@@ -62,7 +67,7 @@ export function CoverUpload({
         </label>
       )}
       {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
-      {!previewUrl && <p className="mt-2 text-xs text-muted-foreground">No photo? We&apos;ll use a picture for the category.</p>}
+      {!previewUrl && <p className="mt-2 text-xs text-muted-foreground">{emptyHint}</p>}
     </div>
   );
 }

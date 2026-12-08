@@ -5,7 +5,7 @@
 #   - services sleep after ~15 min idle (first request then takes ~1 min to wake)
 #   - the free database is deleted by Render after 30 days unless upgraded
 #   - uploaded photos live on the container's disk and are lost on redeploy
-#   - emails are written to the API's log (MAIL_MODE=log) until an email provider is configured
+#   - emails go through Brevo once BREVO_API_KEY and MAIL_FROM are set (until then they're written to the API's log)
 #   - demo content is seeded and search engines are told not to index the site
 
 databases:
@@ -46,8 +46,16 @@ services:
         value: https://meetnear-web.onrender.com
       - key: ALLOWED_ORIGINS
         value: https://meetnear-web.onrender.com
-      - key: MAIL_MODE # "log" until you add an email provider (then: smtp + MAIL_HOST/PORT/USERNAME/PASSWORD/FROM)
-        value: log
+      # Email through Brevo's HTTPS API (Render's free plan blocks SMTP ports). Until BREVO_API_KEY is set,
+      # emails are written to this service's log; if Brevo rejects one, it is logged too (preview only).
+      - key: MAIL_MODE
+        value: brevo
+      - key: BREVO_API_KEY # set in the Render dashboard; never commit it
+        sync: false
+      - key: MAIL_FROM # e.g. MeetNear <you@gmail.com> — must be a sender verified in Brevo; set in the dashboard
+        sync: false
+      - key: BREVO_LOG_ON_FAILURE
+        value: "true"
       - key: DEMO_DATA
         value: "true"
       - key: GEO_USER_AGENT

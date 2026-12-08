@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { PhoneVerification } from "@/features/account/phone-verification";
 import { ProfileForm } from "@/features/account/profile-form";
+import { config } from "@/lib/config";
 import { getSession } from "@/lib/session";
 import { services } from "@/services";
 
@@ -30,7 +31,7 @@ export default async function EditProfilePage() {
 
       <div className="mt-8 space-y-6">
         <ProfileForm user={user} cities={cities} interests={interests} />
-        <PhoneVerification user={user} />
+        {config.phoneVerification && <PhoneVerification user={user} />}
       </div>
     </Container>
   );

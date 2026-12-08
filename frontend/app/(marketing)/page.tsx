@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container, Section, SectionHeading } from "@/components/layout/container";
 import { DemoBadge } from "@/components/shared/demo-badge";
+import { Reveal } from "@/components/shared/reveal";
+import { SwipeRow } from "@/components/shared/swipe-row";
 import { Button } from "@/components/ui/button";
 import { ActivityCard } from "@/features/activities/activity-card";
 import { CategoryCard } from "@/features/activities/category-card";
@@ -81,8 +83,32 @@ export default async function HomePage() {
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline">
-                <Link href="/create-activity">Create Your First Group</Link>
+                <Link href="/communities/new">Create Your First Group</Link>
               </Button>
+            </div>
+          </div>
+
+          {/* Phones and tablets: a compact photo strip so the first screen isn't text-only */}
+          <div className="relative -mx-4 sm:mx-0 lg:hidden" aria-hidden>
+            <div className="flex gap-3 overflow-hidden px-4 sm:px-0">
+              <div className="relative aspect-[3/4] w-[46%] shrink-0 overflow-hidden rounded-xl shadow-card sm:w-[38%]">
+                <Image src={heroPhotos.main} alt="" fill priority sizes="(min-width: 640px) 38vw, 46vw" className="object-cover" />
+              </div>
+              <div className="flex w-[46%] shrink-0 flex-col gap-3 sm:w-[30%]">
+                <div className="relative flex-1 overflow-hidden rounded-xl shadow-card">
+                  <Image src={heroPhotos.top} alt="" fill sizes="(min-width: 640px) 30vw, 46vw" className="object-cover" />
+                </div>
+                <div className="relative flex-1 overflow-hidden rounded-xl shadow-card">
+                  <Image src={heroPhotos.bottom} alt="" fill sizes="(min-width: 640px) 30vw, 46vw" className="object-cover" />
+                </div>
+              </div>
+              <div className="relative hidden aspect-[3/4] w-[30%] shrink-0 overflow-hidden rounded-xl shadow-card sm:block">
+                <Image src={categories[4]?.imageUrl ?? heroPhotos.main} alt="" fill sizes="30vw" className="object-cover" />
+              </div>
+            </div>
+            <div className="absolute bottom-3 left-7 flex items-center gap-2 rounded-full border border-border bg-surface/95 px-3 py-1.5 text-xs font-semibold shadow-card backdrop-blur sm:left-3">
+              <ShieldCheck className="size-4 text-success" />
+              Public meeting points
             </div>
           </div>
 
@@ -128,22 +154,24 @@ export default async function HomePage() {
       {/* ---------- Categories ---------- */}
       <Section className="pt-6 md:pt-10">
         <Container>
+          <Reveal>
           <SectionHeading
             eyebrow="Popular activities"
             title="What do you feel like doing?"
             description="Pick an interest and see what's happening around you."
           />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
-            {categories.map((cat) => (
-              <CategoryCard key={cat.id} category={cat} />
-            ))}
-          </div>
+          {/* Phones: a swipeable row. Larger screens: a grid. */}
+          <SwipeRow label="Activity categories" gridClassName="sm:grid-cols-4 lg:grid-cols-6" itemClassName="w-[38%] sm:w-auto">
+            {categories.map((cat) => <CategoryCard key={cat.id} category={cat} />)}
+          </SwipeRow>
+        </Reveal>
         </Container>
       </Section>
 
       {/* ---------- How it works ---------- */}
       <Section className="border-y border-border bg-surface">
         <Container>
+          <Reveal>
           <SectionHeading
             eyebrow="How MeetNear works"
             title="From “anyone up for this?” to a plan, in minutes"
@@ -165,12 +193,14 @@ export default async function HomePage() {
               </li>
             ))}
           </ol>
+        </Reveal>
         </Container>
       </Section>
 
       {/* ---------- Trending ---------- */}
       <Section>
         <Container>
+          <Reveal>
           <SectionHeading
             eyebrow="Trending now"
             title="Activities filling up fast"
@@ -185,38 +215,43 @@ export default async function HomePage() {
               </Button>
             }
           />
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {trending.items.map((a) => (
-              <ActivityCard key={a.id} activity={a} />
-            ))}
-          </div>
+          <SwipeRow label="Trending activities" gridClassName="sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+            {trending.items.map((a) => <ActivityCard key={a.id} activity={a} />)}
+          </SwipeRow>
+        </Reveal>
         </Container>
       </Section>
 
       {/* ---------- Communities ---------- */}
       <Section className="pt-0 md:pt-0">
         <Container>
+          <Reveal>
           <SectionHeading
             eyebrow="Popular communities"
             title="Groups that meet again and again"
-            description="Join a community to hear about every game, trek and meetup it organises."
+            description="Join a community to hear about every game, trek and meetup it organises — or start one for your own crew."
             action={
-              <Button asChild variant="outline">
-                <Link href="/communities">All communities <ArrowRight aria-hidden /></Link>
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button asChild variant="outline">
+                  <Link href="/communities">All communities <ArrowRight aria-hidden /></Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/communities/new">Start a community</Link>
+                </Button>
+              </div>
             }
           />
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {communities.items.map((c) => (
-              <CommunityCard key={c.id} community={c} />
-            ))}
-          </div>
+          <SwipeRow label="Popular communities" gridClassName="sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            {communities.items.map((c) => <CommunityCard key={c.id} community={c} />)}
+          </SwipeRow>
+        </Reveal>
         </Container>
       </Section>
 
       {/* ---------- Cities ---------- */}
       <Section className="border-y border-border bg-surface">
         <Container>
+          <Reveal>
           <SectionHeading
             eyebrow="Across India"
             title="Find your people in your city"
@@ -232,12 +267,14 @@ export default async function HomePage() {
               <CityCard key={city.id} city={city} index={i} />
             ))}
           </div>
+        </Reveal>
         </Container>
       </Section>
 
       {/* ---------- Trust & safety ---------- */}
       <Section>
         <Container>
+          <Reveal>
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-4">
               <p className="mb-2 text-sm font-semibold text-primary">Trust &amp; safety</p>
@@ -264,12 +301,14 @@ export default async function HomePage() {
               ))}
             </ul>
           </div>
+        </Reveal>
         </Container>
       </Section>
 
       {/* ---------- Final CTA ---------- */}
       <Section className="pt-0 md:pt-0">
         <Container>
+          <Reveal>
           <div className="relative overflow-hidden rounded-xl bg-navy px-6 py-14 text-center sm:px-12 md:py-20 dark:bg-surface dark:ring-1 dark:ring-border">
             <div
               aria-hidden
@@ -287,6 +326,7 @@ export default async function HomePage() {
               </Link>
             </Button>
           </div>
+        </Reveal>
         </Container>
       </Section>
     </>

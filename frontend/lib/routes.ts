@@ -11,11 +11,13 @@ export const PROTECTED_PREFIXES = [
   "/profile",
   "/settings",
   "/verify-email",
+  "/my-communities",
+  "/communities/new",
   "/admin",
 ] as const;
 
 export function isProtectedPath(pathname: string): boolean {
-  if (/^\/activities\/[^/]+\/edit\/?$/.test(pathname)) return true;
+  if (/^\/(activities|communities)\/[^/]+\/edit\/?$/.test(pathname)) return true;
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 

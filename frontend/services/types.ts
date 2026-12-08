@@ -13,6 +13,8 @@ import type {
   City,
   CityWithStats,
   CommunityDetail,
+  CommunityInput,
+  MyCommunity,
   CommunityFilters,
   CommunitySummary,
   ContactMessage,
@@ -51,11 +53,17 @@ export interface CommunityService {
   get(idOrSlug: string, opts?: RequestOpts): Promise<CommunityDetail | null>;
   join(idOrSlug: string): Promise<CommunityDetail>;
   leave(idOrSlug: string): Promise<CommunityDetail>;
+  create(input: CommunityInput): Promise<CommunityDetail>;
+  update(idOrSlug: string, input: CommunityInput): Promise<CommunityDetail>;
+  editable(idOrSlug: string, opts?: RequestOpts): Promise<CommunityInput | null>;
+  mine(opts?: RequestOpts): Promise<MyCommunity[]>;
 }
 
 export interface MediaService {
-  upload(file: File | Blob, purpose?: "ACTIVITY_COVER"): Promise<UploadedMedia>;
+  upload(file: File | Blob, purpose?: MediaPurpose): Promise<UploadedMedia>;
 }
+
+export type MediaPurpose = "ACTIVITY_COVER" | "COMMUNITY_COVER";
 
 export interface GeoService {
   search(q: string, citySlug?: string): Promise<Place[]>;

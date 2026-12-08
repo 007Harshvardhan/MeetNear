@@ -18,7 +18,7 @@ const sections: LegalSection[] = [
     title: "Your account",
     body: [
       "Give accurate information and keep your login details private. You are responsible for activity on your account.",
-      "We may require email and phone verification before you can host activities.",
+      "You must verify your email before you can host activities or start a community.",
     ],
   },
   {

@@ -50,7 +50,7 @@ test("register → verify email → protected pages → log out → log in", asy
 
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("heading", { name: /Hi Ravi/ })).toBeVisible();
-  await expect(page.getByText("20% complete")).toBeVisible();
+  await expect(page.getByText("25% complete")).toBeVisible(); // 1 of 4 setup steps (phone verification is hidden)
 
   // Profile is protected and shows the verified email.
   await page.goto("/profile");

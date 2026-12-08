@@ -6,6 +6,7 @@ import in.meetnear.activities.ActivityQueries;
 import in.meetnear.catalog.CatalogDtos.CityRef;
 import in.meetnear.common.error.ApiException;
 import in.meetnear.common.error.ErrorCode;
+import in.meetnear.common.persistence.Uuid7;
 import in.meetnear.common.web.PageResponse;
 import in.meetnear.communities.CommunityDtos.CommunityDetail;
 import in.meetnear.communities.CommunityDtos.CommunitySummary;
@@ -44,10 +45,118 @@ public class CommunityService {
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
+    private final in.meetnear.media.MediaService media;
+    private final in.meetnear.common.ratelimit.RateLimiter rateLimiter;
+    private final in.meetnear.audit.AuditService audit;
 
-    CommunityService(JdbcClient jdbc, JsonMapper json) {
+    CommunityService(JdbcClient jdbc, JsonMapper json, in.meetnear.media.MediaService media,
+                     in.meetnear.common.ratelimit.RateLimiter rateLimiter, in.meetnear.audit.AuditService audit) {
         this.jdbc = jdbc;
         this.json = json;
+        this.media = media;
+        this.rateLimiter = rateLimiter;
+        this.audit = audit;
+    }
+
+    // ------------------------------------------------------------------ create / edit
+
+    /** Creates a public community with the creator as OWNER and first member. Hosting requires a verified email. */
+    @Transactional
+    public CommunityDetail create(UUID ownerId, CommunityDtos.CommunityInput in) {
+        boolean verified = jdbc.sql("SELECT email_verified_at IS NOT NULL FROM users WHERE id = :u").param("u", ownerId)
+                .query(Boolean.class).optional().orElse(false);
+        if (!verified) throw new ApiException(ErrorCode.EMAIL_NOT_VERIFIED, "Verify your email before starting a community");
+        rateLimiter.hit("create-community:" + ownerId, 5, java.time.Duration.ofDays(1));
+        String citySlug = validate(ownerId, in);
+        UUID id = Uuid7.next();
+        String slug = uniqueSlug(in.name(), citySlug);
+        bindInput(jdbc.sql("""
+                INSERT INTO communities (id, slug, name, tagline, description, cover_media_id, city_id, category_id, owner_id,
+                                         interests, guidelines, recurring, member_count)
+                VALUES (:id, :slug, :name, :tagline, :description, :media, :city, :cat, :owner, :interests, :guidelines, CAST(:recurring AS jsonb), 1)""")
+                .param("id", id).param("slug", slug).param("owner", ownerId), in).update();
+        jdbc.sql("INSERT INTO community_members (community_id, user_id, role) VALUES (:c, :u, 'OWNER')").param("c", id).param("u", ownerId).update();
+        audit.record(ownerId, "COMMUNITY_CREATED", "COMMUNITY", id, Map.of(), null);
+        return get(id.toString(), Optional.of(ownerId));
+    }
+
+    @Transactional
+    public CommunityDetail update(String idOrSlug, UUID userId, CommunityDtos.CommunityInput in) {
+        UUID id = lockLive(idOrSlug);
+        requireOwner(id, userId);
+        validate(userId, in);
+        bindInput(jdbc.sql("""
+                UPDATE communities SET name = :name, tagline = :tagline, description = :description, cover_media_id = :media,
+                       city_id = :city, category_id = :cat, interests = :interests, guidelines = :guidelines,
+                       recurring = CAST(:recurring AS jsonb), updated_at = now()
+                WHERE id = :id""").param("id", id), in).update();
+        audit.record(userId, "COMMUNITY_UPDATED", "COMMUNITY", id, Map.of(), null);
+        return get(id.toString(), Optional.of(userId));
+    }
+
+    @Transactional(readOnly = true)
+    public CommunityDtos.CommunityInput editable(String idOrSlug, UUID userId) {
+        UUID id = resolveId(idOrSlug).orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Community not found"));
+        requireOwner(id, userId);
+        return jdbc.sql("""
+                SELECT name, tagline, description, city_id, category_id, cover_media_id, interests, guidelines, recurring::text AS recurring
+                FROM communities WHERE id = :id""").param("id", id)
+                .query((rs, n) -> new CommunityDtos.CommunityInput(rs.getString("name"), rs.getString("tagline"), rs.getString("description"),
+                        rs.getObject("city_id", UUID.class), rs.getObject("category_id", UUID.class), rs.getObject("cover_media_id", UUID.class),
+                        strings(rs.getArray("interests")), strings(rs.getArray("guidelines")),
+                        json.readValue(rs.getString("recurring"), new TypeReference<List<Recurring>>() {})))
+                .single();
+    }
+
+    /** Communities the user owns or has joined. */
+    @Transactional(readOnly = true)
+    public List<CommunityDtos.MyCommunity> mine(UUID userId) {
+        return jdbc.sql(SELECT + " JOIN community_members cm ON cm.community_id = co.id AND cm.user_id = :u WHERE co.deleted_at IS NULL"
+                        + " ORDER BY (cm.role = 'OWNER') DESC, cm.joined_at DESC LIMIT 100")
+                .param("u", userId)
+                .query((rs, n) -> new CommunityDtos.MyCommunity(summary(rs), jdbc.sql("SELECT role FROM community_members WHERE community_id = :c AND user_id = :u")
+                        .param("c", rs.getObject("id", UUID.class)).param("u", userId).query(String.class).single()))
+                .list();
+    }
+
+    private void requireOwner(UUID communityId, UUID userId) {
+        String role = jdbc.sql("SELECT role FROM community_members WHERE community_id = :c AND user_id = :u")
+                .param("c", communityId).param("u", userId).query(String.class).optional().orElse(null);
+        if (!"OWNER".equals(role) && !"ADMIN".equals(role)) throw new ApiException(ErrorCode.FORBIDDEN, "Only the organiser can edit this community");
+    }
+
+    /** Returns the city slug. */
+    private String validate(UUID userId, CommunityDtos.CommunityInput in) {
+        String citySlug = jdbc.sql("SELECT slug FROM cities WHERE id = :id").param("id", in.cityId()).query(String.class).optional()
+                .orElseThrow(() -> ApiException.invalid("cityId", "Choose a city from the list"));
+        boolean catOk = jdbc.sql("SELECT count(*) FROM activity_categories WHERE id = :id AND is_active").param("id", in.categoryId())
+                .query(Long.class).single() > 0;
+        if (!catOk) throw ApiException.invalid("categoryId", "Choose an activity type from the list");
+        if (in.coverMediaId() != null) media.requireOwned(in.coverMediaId(), userId, "COMMUNITY_COVER", "coverMediaId");
+        return citySlug;
+    }
+
+    private JdbcClient.StatementSpec bindInput(JdbcClient.StatementSpec spec, CommunityDtos.CommunityInput in) {
+        return spec.param("name", in.name().trim()).param("tagline", in.tagline().trim()).param("description", in.description().trim())
+                .param("media", in.coverMediaId()).param("city", in.cityId()).param("cat", in.categoryId())
+                .param("interests", in.interests().stream().map(String::trim).filter(x -> !x.isEmpty()).distinct().toArray(String[]::new))
+                .param("guidelines", in.guidelines().stream().map(String::trim).filter(x -> !x.isEmpty()).toArray(String[]::new))
+                .param("recurring", json.writeValueAsString(in.recurring().stream()
+                        .map(r -> new Recurring(r.title().trim(), r.schedule().trim())).toList()));
+    }
+
+    /** "Weekend Trekkers" in Bengaluru → weekend-trekkers-bengaluru, then -2, -3… if taken. */
+    private String uniqueSlug(String name, String citySlug) {
+        String base = java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFKD).toLowerCase(java.util.Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+        if (base.isBlank()) base = "community";
+        if (base.length() > 60) base = base.substring(0, 60).replaceAll("-$", "");
+        if (!base.endsWith(citySlug)) base = base + "-" + citySlug;
+        String slug = base;
+        for (int i = 2; jdbc.sql("SELECT count(*) FROM communities WHERE slug = :s").param("s", slug).query(Long.class).single() > 0; i++) {
+            slug = base + "-" + i;
+        }
+        return slug;
     }
 
     @Transactional(readOnly = true)

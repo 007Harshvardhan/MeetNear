@@ -42,8 +42,12 @@ meetnear:
   # Origins allowed to make cookie-authenticated, state-changing requests (CSRF defence in depth).
   allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000}
   mail-from: ${MAIL_FROM:MeetNear <no-reply@meetnear.local>}
-  # smtp: send through MAIL_HOST. log: write emails (incl. codes) to the log instead — previews only.
+  # smtp: send through MAIL_HOST. brevo: Brevo HTTPS API (works where SMTP ports are blocked, e.g. Render free).
+  # log: write emails (incl. codes) to the log instead — previews only.
   mail-mode: ${MAIL_MODE:smtp}
+  brevo:
+    api-key: ${BREVO_API_KEY:}
+    log-on-failure: ${BREVO_LOG_ON_FAILURE:false} # previews only
   jwt:
     issuer: meetnear
     access-token-ttl: 15m

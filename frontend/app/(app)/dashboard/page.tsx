@@ -83,8 +83,10 @@ export default async function DashboardPage() {
         <aside className="space-y-4">
           {[
             { href: user.city ? `/discover?city=${user.city.slug}` : "/discover", Icon: Compass, title: "Discover activities", text: "Search by interest, date and distance." },
-            { href: "/communities", Icon: UsersRound, title: "Browse communities", text: "Groups that meet regularly." },
+            { href: "/communities", Icon: Compass, title: "Browse communities", text: "Groups that meet regularly." },
             { href: "/create-activity", Icon: CalendarPlus, title: "Host an activity", text: "Post a plan and let people join." },
+            { href: "/communities/new", Icon: UsersRound, title: "Start a community", text: "A home for your regular crew." },
+            { href: "/my-communities", Icon: UsersRound, title: "My communities", text: "Groups you run or joined." },
             { href: "/profile", Icon: UserRound, title: "Your profile", text: "See what others see." },
           ].map(({ href, Icon, title, text }) => (
             <Link key={title} href={href} className="flex items-center gap-4 rounded-lg border border-border bg-surface p-4 transition-shadow hover:shadow-card-hover">

@@ -50,6 +50,24 @@ class CommunityController {
         return communities.leave(idOrSlug, CurrentUser.require());
     }
 
+    @PostMapping
+    @Operation(summary = "Start a community (verified email required); you become its organiser")
+    org.springframework.http.ResponseEntity<CommunityDetail> create(@jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody CommunityDtos.CommunityInput body) {
+        return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(communities.create(CurrentUser.require(), body));
+    }
+
+    @org.springframework.web.bind.annotation.PutMapping("/{idOrSlug}")
+    @Operation(summary = "Edit a community (organiser only)")
+    CommunityDetail update(@PathVariable String idOrSlug, @jakarta.validation.Valid @org.springframework.web.bind.annotation.RequestBody CommunityDtos.CommunityInput body) {
+        return communities.update(idOrSlug, CurrentUser.require(), body);
+    }
+
+    @GetMapping("/{idOrSlug}/edit")
+    @Operation(summary = "The organiser's editable fields")
+    CommunityDtos.CommunityInput editable(@PathVariable String idOrSlug) {
+        return communities.editable(idOrSlug, CurrentUser.require());
+    }
+
     private static String blank(String s) {
         return s == null || s.isBlank() ? null : s.trim();
     }

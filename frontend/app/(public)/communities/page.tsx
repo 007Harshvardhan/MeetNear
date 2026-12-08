@@ -1,9 +1,10 @@
-import { Search, UsersRound } from "lucide-react";
+import { Plus, Search, UsersRound } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { GatedLink } from "@/features/auth/gated-link";
 import { Pagination } from "@/components/ui/pagination";
 import { CommunityCard } from "@/features/communities/community-card";
 import { isDemoMode, services } from "@/services";
@@ -45,11 +46,16 @@ export default async function CommunitiesPage({ searchParams }: Props) {
 
   return (
     <Container className="py-10 md:py-14">
-      <div className="max-w-2xl">
-        <h1 className="text-3xl font-extrabold md:text-4xl">Communities</h1>
-        <p className="mt-2 text-muted-foreground">
-          Groups that meet regularly around a shared interest. Join one to hear about every activity it runs.
-        </p>
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-extrabold md:text-4xl">Communities</h1>
+          <p className="mt-2 text-muted-foreground">
+            Groups that meet regularly around a shared interest. Join one to hear about every activity it runs — or start your own.
+          </p>
+        </div>
+        <GatedLink href="/communities/new" returnTo="/communities/new" className={buttonVariants({ size: "lg" })}>
+          <Plus aria-hidden /> Start a community
+        </GatedLink>
       </div>
 
       <form action="/communities" method="get" role="search" className="mt-8 grid gap-3 rounded-lg border border-border bg-surface p-3 shadow-card md:grid-cols-[1fr_200px_200px_auto]">
@@ -94,11 +100,11 @@ export default async function CommunitiesPage({ searchParams }: Props) {
         <EmptyState
           icon={UsersRound}
           title="No communities match yet"
-          description="There isn't a community for this here yet. Host an activity and invite people who share your interest."
+          description="There isn't a community for this here yet. Be the one who starts it — people nearby can join straight away."
           action={
-            <Button asChild>
-              <Link href="/create-activity">Host an activity</Link>
-            </Button>
+            <GatedLink href="/communities/new" returnTo="/communities/new" className={buttonVariants()}>
+              <Plus aria-hidden /> Start a community
+            </GatedLink>
           }
         />
       ) : (
