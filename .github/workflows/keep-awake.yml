@@ -1,0 +1,39 @@
+# Keeps the Render free-plan preview awake during Indian daytime so visitors
+# don't wait 1–2 minutes for a cold start.
+#
+# Render's free plan gives a workspace 750 instance hours a month and puts a
+# service to sleep after 15 minutes without traffic. Two services awake 24/7
+# would need ~1,490 hours, so this only pings 05:00–15:59 UTC
+# (10:30–21:30 IST): 11 h × 2 services × 31 days ≈ 682 hours, leaving room
+# for off-hours visits. Widen the window only on a paid plan.
+#
+# GitHub may delay scheduled runs by a few minutes, and disables schedules in
+# repositories with no activity for 60 days (re-enable under Actions).
+name: Keep preview awake
+
+on:
+  schedule:
+    - cron: "*/10 5-15 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Ping API and website
+        run: |
+          set -u
+          ping() {
+            for attempt in 1 2 3; do
+              code=$(curl -s -o /dev/null -m 150 -w "%{http_code}" "$1" || true)
+              echo "$1 -> $code (attempt $attempt)"
+              case "$code" in 2*|3*) return 0 ;; esac
+              sleep 10
+            done
+            return 1
+          }
+          ping https://meetnear-api.onrender.com/actuator/health
+          ping https://meetnear-web.onrender.com/
