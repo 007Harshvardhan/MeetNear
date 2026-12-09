@@ -18,7 +18,7 @@ export function setupSteps(user: UserMe): SetupStep[] {
     { id: "interests", label: "Pick your interests", description: "At least three helps us recommend activities.", done: user.interests.length >= 3, href: "/profile/edit#interests" },
     { id: "bio", label: "Write a short bio", description: "A line or two helps people feel comfortable meeting you.", done: !!user.bio, href: "/profile/edit#basics" },
   ];
-  return config.phoneVerification ? steps : steps.filter((s) => s.id !== "phone");
+  return steps.filter((s) => (s.id !== "phone" || config.phoneVerification) && (s.id !== "email" || config.emailVerification));
 }
 
 export function completionPercent(user: UserMe): number {

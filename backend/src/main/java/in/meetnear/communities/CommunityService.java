@@ -48,24 +48,29 @@ public class CommunityService {
     private final in.meetnear.media.MediaService media;
     private final in.meetnear.common.ratelimit.RateLimiter rateLimiter;
     private final in.meetnear.audit.AuditService audit;
+    private final in.meetnear.auth.EmailVerificationPolicy emailVerification;
 
     CommunityService(JdbcClient jdbc, JsonMapper json, in.meetnear.media.MediaService media,
-                     in.meetnear.common.ratelimit.RateLimiter rateLimiter, in.meetnear.audit.AuditService audit) {
+                     in.meetnear.common.ratelimit.RateLimiter rateLimiter, in.meetnear.audit.AuditService audit,
+                     in.meetnear.auth.EmailVerificationPolicy emailVerification) {
         this.jdbc = jdbc;
         this.json = json;
         this.media = media;
         this.rateLimiter = rateLimiter;
         this.audit = audit;
+        this.emailVerification = emailVerification;
     }
 
     // ------------------------------------------------------------------ create / edit
 
-    /** Creates a public community with the creator as OWNER and first member. Hosting requires a verified email. */
+    /** Creates a public community with the creator as OWNER and first member. Hosting requires a verified email while verification is switched on. */
     @Transactional
     public CommunityDetail create(UUID ownerId, CommunityDtos.CommunityInput in) {
         boolean verified = jdbc.sql("SELECT email_verified_at IS NOT NULL FROM users WHERE id = :u").param("u", ownerId)
                 .query(Boolean.class).optional().orElse(false);
-        if (!verified) throw new ApiException(ErrorCode.EMAIL_NOT_VERIFIED, "Verify your email before starting a community");
+        if (emailVerification.required() && !verified) {
+            throw new ApiException(ErrorCode.EMAIL_NOT_VERIFIED, "Verify your email before starting a community");
+        }
         rateLimiter.hit("create-community:" + ownerId, 5, java.time.Duration.ofDays(1));
         String citySlug = validate(ownerId, in);
         UUID id = Uuid7.next();

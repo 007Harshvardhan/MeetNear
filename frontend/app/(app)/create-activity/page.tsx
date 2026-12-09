@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { ActivityWizard } from "@/features/create-activity/activity-wizard";
 import { emptyValues } from "@/features/create-activity/schema";
+import { config } from "@/lib/config";
 import { getSession, requestCookieHeader } from "@/lib/session";
 import { services } from "@/services";
 
@@ -15,7 +16,7 @@ type Props = { searchParams: Promise<{ community?: string }> };
 
 export default async function CreateActivityPage({ searchParams }: Props) {
   const user = (await getSession())!;
-  if (!user.emailVerified) {
+  if (config.emailVerification && !user.emailVerified) {
     return (
       <Container className="py-16">
         <EmptyState

@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { CommunityForm } from "@/features/communities/community-form";
 import { DEFAULT_GUIDELINES } from "@/features/communities/community-schema";
+import { config } from "@/lib/config";
 import { getSession } from "@/lib/session";
 import { services } from "@/services";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Start a community" };
 
 export default async function NewCommunityPage() {
   const user = (await getSession())!;
-  if (!user.emailVerified) {
+  if (config.emailVerification && !user.emailVerified) {
     return (
       <Container className="py-16">
         <EmptyState

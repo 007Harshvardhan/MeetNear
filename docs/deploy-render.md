@@ -24,6 +24,8 @@ After that, every push to `main` redeploys automatically — the API only when `
 
 ## Verification emails (Brevo)
 
+**Currently switched off:** the preview runs with `EMAIL_VERIFICATION=false` (API) and `NEXT_PUBLIC_EMAIL_VERIFICATION=false` (website), so people sign up without a code, accounts show no "email verified" badge, and anyone signed in can host or start a community. Once Brevo works (steps below), set both to `true` in `render.yaml` and push.
+
 Render's free plan blocks SMTP ports, so the API sends email through **Brevo's HTTPS API** (`MAIL_MODE=brevo`, free for 300 emails/day).
 
 1. Create a free account at https://www.brevo.com.

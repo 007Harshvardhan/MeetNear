@@ -36,7 +36,9 @@ export default async function ProfilePage() {
               <li className="flex items-center gap-1.5"><CalendarDays className="size-4" aria-hidden /> Member since {since}</li>
             </ul>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Badge variant={user.emailVerified ? "success" : "outline"}><Mail aria-hidden /> Email {user.emailVerified ? "verified" : "not verified"}</Badge>
+              {(config.emailVerification || user.emailVerified) && (
+                <Badge variant={user.emailVerified ? "success" : "outline"}><Mail aria-hidden /> Email {user.emailVerified ? "verified" : "not verified"}</Badge>
+              )}
               {(config.phoneVerification || user.phoneVerified) && (
                 <Badge variant={user.phoneVerified ? "success" : "outline"}><Phone aria-hidden /> Phone {user.phoneVerified ? "verified" : "not verified"}</Badge>
               )}

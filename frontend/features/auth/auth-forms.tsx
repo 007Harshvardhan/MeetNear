@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError, FormAlert, Label } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { safeNext } from "@/lib/auth-redirect";
+import { config } from "@/lib/config";
 import { services } from "@/services";
 import { applyApiError } from "./errors";
 import { PasswordInput } from "./password-input";
@@ -100,7 +101,7 @@ export function RegisterForm() {
       const user = await services.auth.register({ fullName, email, password });
       setSucceeded(true);
       qc.setQueryData(ME_KEY, user);
-      router.replace(`/verify-email?next=${encodeURIComponent(next)}`);
+      router.replace(config.emailVerification ? `/verify-email?next=${encodeURIComponent(next)}` : next);
       router.refresh();
     } catch (e) {
       setFormError(applyApiError(e, setError, ["fullName", "email", "password"]));

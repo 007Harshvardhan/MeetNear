@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { VerifyEmailForm } from "@/features/auth/verify-email-form";
 import { safeNext } from "@/lib/auth-redirect";
+import { config } from "@/lib/config";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Verify your email" };
@@ -13,7 +14,7 @@ type Props = { searchParams: Promise<{ next?: string }> };
 export default async function VerifyEmailPage({ searchParams }: Props) {
   const user = (await getSession())!;
   const next = safeNext((await searchParams).next);
-  if (user.emailVerified) redirect(next);
+  if (user.emailVerified || !config.emailVerification) redirect(next);
 
   return (
     <Container className="flex justify-center py-14">

@@ -50,10 +50,12 @@ public class ActivityService {
     private final AuditService audit;
     private final JdbcClient jdbc;
     private final Clock clock;
+    private final in.meetnear.auth.EmailVerificationPolicy emailVerification;
 
     ActivityService(ActivityRepository activities, ActivityMemberRepository members, JoinRequestRepository requests, ActivityQueries queries,
                     UserRepository users, CategoryRepository categories, CityRepository cities, CommunityService communities,
-                    MediaService media, RateLimiter rateLimiter, AuditService audit, JdbcClient jdbc, Clock clock) {
+                    MediaService media, RateLimiter rateLimiter, AuditService audit, JdbcClient jdbc, Clock clock,
+                    in.meetnear.auth.EmailVerificationPolicy emailVerification) {
         this.activities = activities;
         this.members = members;
         this.requests = requests;
@@ -67,6 +69,7 @@ public class ActivityService {
         this.audit = audit;
         this.jdbc = jdbc;
         this.clock = clock;
+        this.emailVerification = emailVerification;
     }
 
     // ------------------------------------------------------------------ create / update / cancel
@@ -82,7 +85,7 @@ public class ActivityService {
             if (existing.isPresent()) return existing.get().getId();
         }
         User host = users.findById(hostId).orElseThrow(() -> new ApiException(ErrorCode.UNAUTHENTICATED));
-        if (!host.isEmailVerified()) throw new ApiException(ErrorCode.EMAIL_NOT_VERIFIED);
+        if (emailVerification.required() && !host.isEmailVerified()) throw new ApiException(ErrorCode.EMAIL_NOT_VERIFIED);
         rateLimiter.hit("create-activity:" + hostId, 20, Duration.ofDays(1));
 
         Instant now = clock.instant();

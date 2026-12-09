@@ -13,6 +13,11 @@ export const config = {
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
   /** Phone (SMS) verification needs a paid SMS provider + Indian DLT registration; hidden until one is set up. */
   phoneVerification: process.env.NEXT_PUBLIC_PHONE_VERIFICATION === "true",
+  /**
+   * Email codes at sign-up. Off ("false") on previews without an email provider; must match the API's
+   * EMAIL_VERIFICATION so hosting isn't gated on a step nobody can complete.
+   */
+  emailVerification: process.env.NEXT_PUBLIC_EMAIL_VERIFICATION !== "false",
   /** Search engines may index the site only when explicitly enabled (previews and demo deployments stay out). */
   allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true",
 } as const;

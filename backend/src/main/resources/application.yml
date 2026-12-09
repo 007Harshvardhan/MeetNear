@@ -45,6 +45,8 @@ meetnear:
   # smtp: send through MAIL_HOST. brevo: Brevo HTTPS API (works where SMTP ports are blocked, e.g. Render free).
   # log: write emails (incl. codes) to the log instead — previews only.
   mail-mode: ${MAIL_MODE:smtp}
+  # false: sign-up sends no verification code and hosting doesn't require a verified email (previews without email).
+  email-verification: ${EMAIL_VERIFICATION:true}
   brevo:
     api-key: ${BREVO_API_KEY:}
     log-on-failure: ${BREVO_LOG_ON_FAILURE:false} # previews only

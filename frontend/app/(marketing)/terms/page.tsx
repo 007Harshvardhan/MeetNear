@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage, type LegalSection } from "@/features/legal/legal-page";
+import { config } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -18,7 +19,9 @@ const sections: LegalSection[] = [
     title: "Your account",
     body: [
       "Give accurate information and keep your login details private. You are responsible for activity on your account.",
-      "You must verify your email before you can host activities or start a community.",
+      config.emailVerification
+        ? "You must verify your email before you can host activities or start a community."
+        : "Use an email address you can access — we use it for password resets and important notices about your account.",
     ],
   },
   {

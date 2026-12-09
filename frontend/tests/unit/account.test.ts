@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { completionPercent, setupSteps } from "@/features/account/profile-completion";
 import { profileSchema } from "@/features/account/profile-schema";
 import { codeSchema, phoneSchema, resetSchema } from "@/features/auth/schemas";
@@ -24,6 +24,18 @@ describe("profile completion", () => {
   it("needs at least three interests", () => {
     const two = { ...base, interests: [1, 2].map((n) => ({ id: `${n}`, slug: `${n}`, name: `${n}`, categorySlug: null })) };
     expect(setupSteps(two).find((s) => s.id === "interests")?.done).toBe(false);
+  });
+  it("drops the email step when email verification is switched off", async () => {
+    expect(setupSteps(base).map((s) => s.id)).toContain("email");
+    vi.stubEnv("NEXT_PUBLIC_EMAIL_VERIFICATION", "false");
+    vi.resetModules();
+    try {
+      const off = await import("@/features/account/profile-completion");
+      expect(off.setupSteps(base).map((s) => s.id)).toEqual(["city", "interests", "bio"]);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });
 

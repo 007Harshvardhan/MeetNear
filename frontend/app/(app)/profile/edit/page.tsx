@@ -21,7 +21,7 @@ export default async function EditProfilePage() {
       </Link>
       <h1 className="mt-4 text-3xl font-extrabold">Edit profile</h1>
 
-      {!user.emailVerified && (
+      {config.emailVerification && !user.emailVerified && (
         <p className="mt-6 flex flex-wrap items-center gap-2 rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
           <Mail className="size-4 text-amber-600 dark:text-warning" aria-hidden />
           Your email isn&apos;t verified yet.

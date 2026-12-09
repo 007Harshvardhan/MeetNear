@@ -53,12 +53,14 @@ public class AuthService {
     private final AppProperties props;
     private final Clock clock;
     private final TransactionTemplate tx;
+    private final EmailVerificationPolicy emailVerification;
     /** Used to spend the same time hashing when the account doesn't exist (prevents user enumeration by timing). */
     private final String dummyHash;
 
     AuthService(UserRepository users, ProfileRepository profiles, RefreshTokenRepository refreshTokens, VerificationCodeRepository codes,
                 PasswordEncoder passwords, AccessTokenService accessTokens, RateLimiter rateLimiter, EmailSender email, SmsSender sms,
-                AuditService audit, AppProperties props, Clock clock, TransactionTemplate tx) {
+                AuditService audit, AppProperties props, Clock clock, TransactionTemplate tx,
+                EmailVerificationPolicy emailVerification) {
         this.users = users;
         this.profiles = profiles;
         this.refreshTokens = refreshTokens;
@@ -72,6 +74,7 @@ public class AuthService {
         this.props = props;
         this.clock = clock;
         this.tx = tx;
+        this.emailVerification = emailVerification;
         this.dummyHash = passwords.encode("not-a-real-password-" + Secrets.token());
     }
 
@@ -96,7 +99,7 @@ public class AuthService {
                 if (users.findLiveByEmail(emailAddr).isPresent()) throw new ApiException(ErrorCode.EMAIL_TAKEN);
                 User user = users.saveAndFlush(new User(emailAddr, hash));
                 profiles.save(new Profile(user, fullName.trim()));
-                issueEmailCode(user);
+                if (emailVerification.required()) issueEmailCode(user);
                 audit.record(user.getId(), "USER_REGISTERED", "USER", user.getId(), Map.of(), ip);
                 user.recordLogin(clock.instant());
                 return startSession(user, Uuid7.next(), userAgent);
@@ -190,6 +193,7 @@ public class AuthService {
         rateLimiter.hit("email-code:" + userId, 5, Duration.ofHours(1));
         User user = users.findById(userId).orElseThrow(() -> new ApiException(ErrorCode.UNAUTHENTICATED));
         if (user.isEmailVerified()) throw new ApiException(ErrorCode.ALREADY_VERIFIED, "Your email is already verified");
+        if (!emailVerification.required()) return; // no codes are sent while verification is switched off
         issueEmailCode(user);
     }
 

@@ -56,6 +56,9 @@ services:
         sync: false
       - key: BREVO_LOG_ON_FAILURE
         value: "true"
+      # Sign-up without an email code until Brevo is set up. Keep in step with NEXT_PUBLIC_EMAIL_VERIFICATION below.
+      - key: EMAIL_VERIFICATION
+        value: "false"
       - key: DEMO_DATA
         value: "true"
       - key: GEO_USER_AGENT
@@ -81,5 +84,7 @@ services:
         value: http
       - key: BACKEND_URL # the website proxies /api/v1 here, so sign-in cookies stay on the website's domain
         value: https://meetnear-api.onrender.com
+      - key: NEXT_PUBLIC_EMAIL_VERIFICATION # read at build time; must match the API's EMAIL_VERIFICATION
+        value: "false"
       - key: NEXT_PUBLIC_SITE_URL
         value: https://meetnear-web.onrender.com
