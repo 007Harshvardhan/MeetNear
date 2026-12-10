@@ -51,7 +51,7 @@ Render normally keeps the names `meetnear-api` and `meetnear-web`. If it shows a
 
 ## Free-plan limits to know
 
-- **Sleeping:** each service sleeps after ~15 minutes without traffic, and the first visit after that takes 1–2 minutes (website, then API). The `Keep preview awake` GitHub Action (`.github/workflows/keep-awake.yml`) pings both every 10 minutes from 10:30 to 21:30 IST, which stays inside the free plan's 750 instance hours a month. Outside those hours the first visit is still slow.
+- **Sleeping:** each service sleeps after ~15 minutes without traffic; the first visit after that shows Render's "waking up" page for up to a minute. When the website starts it wakes the API at the same time (`frontend/instrumentation.ts`) and pings it every 10 minutes while it's up, so the API never sleeps under an awake website. The `Keep preview awake` GitHub Action also pings both from 10:30 to 21:30 IST, but GitHub runs scheduled jobs on a best-effort basis and often skips or delays them by hours. For reliable daytime pings, add a free scheduled job at cron-job.org that requests `https://meetnear-web.onrender.com/about` every 10 minutes between 10:30 and 21:30 IST (keep it to ~11 hours a day to stay inside the free plan's 750 instance hours a month). Paid instances don't sleep at all.
 - **Database lifetime:** Render deletes free databases after 30 days unless you upgrade the database plan.
 - **Uploads:** cover photos are saved on the API container's disk, which is wiped on every redeploy. Persistent storage (S3) comes with the production deployment work.
 - **Memory:** the API is tuned for the 512 MB free instance (it uses ~340 MB).
